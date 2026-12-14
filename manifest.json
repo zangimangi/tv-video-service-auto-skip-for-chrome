@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "TV・ビデオ自動スキップ",
+  "version": "1.0.0",
+  "description": "配信サービスのイントロと次のエピソードを自動でスキップします。",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://www.netflix.com/*", "https://netflix.com/*",
+    "https://www.primevideo.com/*", "https://primevideo.com/*",
+    "https://www.amazon.co.jp/gp/video/*", "https://www.amazon.com/gp/video/*",
+    "https://www.disneyplus.com/*", "https://disneyplus.com/*",
+    "https://www.hulu.com/*", "https://hulu.com/*",
+    "https://video.unext.jp/*", "https://www.unext.jp/*"
+  ],
+  "action": {
+    "default_title": "TV・ビデオ自動スキップ",
+    "default_popup": "src/popup/popup.html"
+  },
+  "content_scripts": [{
+    "matches": [
+      "https://www.netflix.com/*", "https://netflix.com/*",
+      "https://www.primevideo.com/*", "https://primevideo.com/*",
+      "https://www.amazon.co.jp/gp/video/*", "https://www.amazon.com/gp/video/*",
+      "https://www.disneyplus.com/*", "https://disneyplus.com/*",
+      "https://www.hulu.com/*", "https://hulu.com/*",
+      "https://video.unext.jp/*", "https://www.unext.jp/*"
+    ],
+    "js": ["src/utils/skip-button.js", "src/content.js"],
+    "run_at": "document_idle"
+  }]
+}
