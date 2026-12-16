@@ -4,6 +4,9 @@
   const INTRO_SELECTORS = [
     '[data-uia="player-skip-intro"]',
     '[data-uia="player-skip-recap"]',
+    '[data-uia*="skip-credit" i]',
+    '[data-testid*="skip-outro" i]',
+    '[data-testid*="skip-credit" i]',
     ".atvwebplayersdk-skipelement-button",
     '[data-testid*="skip-intro" i]',
     '[data-testid*="skip-recap" i]'
@@ -15,10 +18,9 @@
     '[aria-label*="next episode" i]',
     '[aria-label*="次のエピソード"]'
   ];
-  const INTRO_WORDS = /(?:skip\s*(?:the\s*)?(?:intro|recap|opening|credits)|イントロを?スキップ|オープニングを?スキップ|オープニングスキップ|あらすじを?スキップ|ダイジェストを?スキップ|スキップ\s*(?:イントロ|オープニング|あらすじ|ダイジェスト))/i;
-  const NEXT_WORDS = /(?:play\s*next\s*episode|next\s*episode|次のエピソード(?:を再生|へ)?|次の話(?:を再生|へ)?|次の動画(?:を再生|へ)?)/i;
-  const PLAYER_HINT = /player|playback|video|episode|skip|autoplay|プレイヤー|再生|エピソード/i;
-  const SKIP_HINT = /skip|intro|recap|opening|credits|スキップ|イントロ|オープニング|あらすじ|ダイジェスト/i;
+  const INTRO_WORDS = /(?:skip\s*(?:the\s*)?(?:intro|recap|opening|outro|ending|end\s*credits|credits)|(?:イントロ|オープニング|アウトロ|エンディング|エンドロール|クレジット)(?:を)?スキップ|スキップ\s*(?:イントロ|オープニング|アウトロ|エンディング|エンドロール|クレジット)|あらすじを?スキップ|ダイジェストを?スキップ)/i;
+  const NEXT_WORDS = /(?:play\s*next\s*episode|next\s*episode|次のエピソード(?:を再生|へ)?|次の話(?:を再生|へ)?)/i;
+  const SKIP_HINT = /skip|intro|recap|opening|outro|ending|credits|スキップ|イントロ|オープニング|アウトロ|エンディング|エンドロール|クレジット|あらすじ|ダイジェスト/i;
 
   function visible(element) {
     if (!(element instanceof HTMLElement) || !element.isConnected) return false;
@@ -52,7 +54,7 @@
     if (!(element instanceof HTMLElement)) return false;
     const text = label(element);
     const known = selectorMatch(element, INTRO_SELECTORS);
-    if (!known && (!element.matches("button, [role='button'], [tabindex='0']") || !isInPlayer(element))) return false;
+    if (!known && !element.matches("button, [role='button'], [tabindex='0']")) return false;
     if (/(?:ad|advertisement|広告)/i.test(`${element.className} ${text}`) && !known) return false;
     return known || INTRO_WORDS.test(text) || (SKIP_HINT.test(`${element.className} ${element.getAttribute("data-testid") || ""}`) && INTRO_WORDS.test(text));
   }
@@ -61,9 +63,14 @@
     if (!(element instanceof HTMLElement)) return false;
     const text = label(element);
     const known = selectorMatch(element, NEXT_SELECTORS);
+    if (!isInPlayer(element)) return false;
     if (!known && (!element.matches("button, [role='button'], [tabindex='0']") || !isInPlayer(element))) return false;
     if (/(?:cancel|キャンセル|中止)/i.test(`${element.className} ${text}`)) return false;
     return known || NEXT_WORDS.test(text);
+  }
+
+  function hasEndedVideo() {
+    return [...document.querySelectorAll("video")].some((video) => video.ended && visible(video) && isInPlayer(video));
   }
 
   function collect(root, selectors, predicate) {
@@ -83,7 +90,8 @@
     introSelectors: INTRO_SELECTORS,
     nextSelectors: NEXT_SELECTORS,
     findIntroButtons: (root = document) => collect(root, INTRO_SELECTORS, isSkipButton),
-    findNextButtons: (root = document) => collect(root, NEXT_SELECTORS, isNextButton),
+    findNextButtons: (root = document) => hasEndedVideo() ? collect(root, NEXT_SELECTORS, isNextButton) : [],
+    hasEndedVideo,
     isSkipButton,
     isNextButton
   };

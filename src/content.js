@@ -55,5 +55,11 @@
     attributeFilter: ["class", "style", "hidden", "disabled", "aria-disabled", "aria-label", "title"]
   });
 
+  // Streaming services can show their next-episode prompt before playback
+  // ends. Only allow the click after the media element reports `ended`.
+  document.addEventListener("ended", () => {
+    if (nextEpisodeEnabled && api.hasEndedVideo()) scan();
+  }, true);
+
   window.setInterval(queueScan, 500);
 })();
